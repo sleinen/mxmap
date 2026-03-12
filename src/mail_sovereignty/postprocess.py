@@ -104,7 +104,7 @@ def build_urls(domain: str) -> list[str]:
 
 
 async def scrape_email_domains(client: httpx.AsyncClient, domain: str) -> set[str]:
-    """Scrape a municipality website for email domains."""
+    """Scrape a university website for email domains."""
     if not domain:
         return set()
 
@@ -129,7 +129,7 @@ async def scrape_email_domains(client: httpx.AsyncClient, domain: str) -> set[st
 async def process_unknown(
     client: httpx.AsyncClient, semaphore: asyncio.Semaphore, m: dict[str, Any]
 ) -> dict[str, Any]:
-    """Try to resolve an unknown municipality by scraping its website."""
+    """Try to resolve an unknown university by scraping its website."""
     async with semaphore:
         bfs = m["bfs"]
         name = m["name"]
@@ -333,7 +333,7 @@ async def run(data_path: Path) -> None:
     with open(data_path, encoding="utf-8") as f:
         data = json.load(f)
 
-    muni = data["municipalities"]
+    muni = data["universities"]
 
     # Step 1: Apply manual overrides
     print("Applying manual overrides...")
@@ -349,7 +349,7 @@ async def run(data_path: Path) -> None:
                 "spf": "",
                 "provider": "unknown",
             }
-            print(f"  {bfs:>5} {override['name']:<30} (added missing municipality)")
+            print(f"  {bfs:>5} {override['name']:<30} (added missing university)")
         if bfs not in muni:
             continue
         if bfs in muni:
@@ -524,7 +524,7 @@ async def run(data_path: Path) -> None:
 
     # Step 3: Scrape remaining unknowns
     unknowns = [m for m in muni.values() if m["provider"] == "unknown"]
-    print(f"\n{len(unknowns)} unknown municipalities to investigate\n")
+    print(f"\n{len(unknowns)} unknown universities to investigate\n")
 
     if unknowns:
         semaphore = asyncio.Semaphore(CONCURRENCY_POSTPROCESS)
@@ -550,7 +550,7 @@ async def run(data_path: Path) -> None:
         counts[m["provider"]] = counts.get(m["provider"], 0) + 1
     data["counts"] = dict(sorted(counts.items()))
     data["total"] = len(muni)
-    data["municipalities"] = dict(sorted(muni.items(), key=lambda kv: int(kv[0])))
+    data["universities"] = dict(sorted(muni.items(), key=lambda kv: int(kv[0])))
 
     remaining = counts.get("unknown", 0)
     print(f"\nFinal counts: {json.dumps(counts)}")

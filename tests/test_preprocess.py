@@ -8,7 +8,7 @@ from mail_sovereignty.preprocess import (
     fetch_wikidata,
     guess_domains,
     run,
-    scan_municipality,
+    scan_university,
     url_to_domain,
 )
 
@@ -128,10 +128,10 @@ class TestFetchWikidata:
         assert len(result) == 1
 
 
-# ── scan_municipality() ──────────────────────────────────────────────
+# ── scan_university() ──────────────────────────────────────────────
 
 
-class TestScanMunicipality:
+class TestScanUniversity:
     async def test_website_domain_mx_found(self):
         m = {
             "bfs": "351",
@@ -163,7 +163,7 @@ class TestScanMunicipality:
                 return_value={},
             ),
         ):
-            result = await scan_municipality(m, sem)
+            result = await scan_university(m, sem)
 
         assert result["provider"] == "microsoft"
         assert result["domain"] == "bern.ch"
@@ -195,7 +195,7 @@ class TestScanMunicipality:
                 return_value={},
             ),
         ):
-            result = await scan_municipality(m, sem)
+            result = await scan_university(m, sem)
 
         assert result["provider"] == "independent"
         assert result["domain"] == "bern.ch"
@@ -216,7 +216,7 @@ class TestScanMunicipality:
                 return_value="",
             ),
         ):
-            result = await scan_municipality(m, sem)
+            result = await scan_university(m, sem)
 
         assert result["provider"] == "unknown"
 
@@ -251,7 +251,7 @@ class TestScanMunicipality:
                 return_value={},
             ),
         ):
-            result = await scan_municipality(m, sem)
+            result = await scan_university(m, sem)
 
         assert result["provider"] == "microsoft"
         assert result["gateway"] == "seppmail"
@@ -290,7 +290,7 @@ class TestScanMunicipality:
                 return_value={},
             ),
         ):
-            result = await scan_municipality(m, sem)
+            result = await scan_university(m, sem)
 
         assert result["provider"] == "microsoft"
         assert result["gateway"] == "cleanmail"
@@ -327,7 +327,7 @@ class TestScanMunicipality:
                 return_value={"autodiscover_cname": "autodiscover.outlook.com"},
             ),
         ):
-            result = await scan_municipality(m, sem)
+            result = await scan_university(m, sem)
 
         assert result["provider"] == "microsoft"
         assert result["gateway"] == "hornetsecurity"
@@ -388,4 +388,4 @@ class TestPreprocessRun:
         assert output.exists()
         data = json.loads(output.read_text())
         assert data["total"] == 1
-        assert "351" in data["municipalities"]
+        assert "351" in data["universities"]

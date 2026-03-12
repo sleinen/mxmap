@@ -17,7 +17,7 @@ class TestScoreEntry:
     def test_merged(self):
         result = score_entry({"provider": "merged"})
         assert result["score"] == 100
-        assert "merged_municipality" in result["flags"]
+        assert "merged_university" in result["flags"]
 
     def test_full_microsoft(self):
         result = score_entry(
@@ -447,7 +447,7 @@ class TestRun:
         run(sample_data_json, tmp_path)
         csv_path = tmp_path / "validation_report.csv"
         lines = csv_path.read_text().strip().split("\n")
-        # header + 3 municipalities
+        # header + 3 universities
         assert len(lines) == 4
 
     def test_console_output(self, sample_data_json, tmp_path, capsys):

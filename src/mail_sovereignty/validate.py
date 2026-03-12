@@ -47,9 +47,9 @@ POTENTIAL_GATEWAY_THRESHOLD = 5
 def _detect_potential_gateways(
     scored_entries: list[dict[str, Any]],
 ) -> list[tuple[str, int, list[str]]]:
-    """Find MX domain suffixes shared by many independent municipalities.
+    """Find MX domain suffixes shared by many independent universities.
 
-    Returns a list of (suffix, municipality_count, sample_names) tuples
+    Returns a list of (suffix, university_count, sample_names) tuples
     sorted by count descending, for suffixes with count >= threshold.
     """
     known_suffixes: set[str] = set()
@@ -59,7 +59,7 @@ def _detect_potential_gateways(
             if len(parts) >= 2:
                 known_suffixes.add(".".join(parts[-2:]))
 
-    suffix_municipalities: dict[str, list[str]] = {}
+    suffix_universities: dict[str, list[str]] = {}
     for entry in scored_entries:
         if entry.get("provider") != "independent":
             continue
@@ -81,13 +81,13 @@ def _detect_potential_gateways(
                 continue
             if suffix in known_suffixes:
                 continue
-            if suffix not in suffix_municipalities:
-                suffix_municipalities[suffix] = []
-            suffix_municipalities[suffix].append(entry.get("name", ""))
+            if suffix not in suffix_universities:
+                suffix_universities[suffix] = []
+            suffix_universities[suffix].append(entry.get("name", ""))
 
     results = []
     for suffix, names in sorted(
-        suffix_municipalities.items(), key=lambda x: -len(x[1])
+        suffix_universities.items(), key=lambda x: -len(x[1])
     ):
         if len(names) >= POTENTIAL_GATEWAY_THRESHOLD:
             results.append((suffix, len(names), names[:3]))
@@ -95,7 +95,7 @@ def _detect_potential_gateways(
 
 
 def score_entry(entry: dict[str, Any]) -> dict[str, Any]:
-    """Score a municipality entry 0-100 with explanatory flags."""
+    """Score a university entry 0-100 with explanatory flags."""
     provider = entry.get("provider", "unknown")
     domain = entry.get("domain", "")
     mx = entry.get("mx", [])
@@ -104,7 +104,7 @@ def score_entry(entry: dict[str, Any]) -> dict[str, Any]:
 
     # Merged entries: automatically 100
     if provider == "merged":
-        return {"score": 100, "flags": ["merged_municipality"]}
+        return {"score": 100, "flags": ["merged_university"]}
 
     score = 0
     flags = []
@@ -233,7 +233,7 @@ def print_report(scored_entries: list[dict[str, Any]]) -> None:
     total = len(scores)
 
     print(f"\n{'=' * 60}")
-    print(f"  VALIDATION REPORT  ({total} municipalities)")
+    print(f"  VALIDATION REPORT  ({total} universities)")
     print(f"{'=' * 60}")
 
     buckets = {"90-100": 0, "70-89": 0, "50-69": 0, "30-49": 0, "0-29": 0}
@@ -278,7 +278,7 @@ def print_report(scored_entries: list[dict[str, Any]]) -> None:
     for flag, count in sorted(flag_counts.items(), key=lambda x: -x[1]):
         print(f"    {flag:<35} {count:>5}")
 
-    non_merged = [e for e in scored_entries if "merged_municipality" not in e["flags"]]
+    non_merged = [e for e in scored_entries if "merged_university" not in e["flags"]]
     lowest = sorted(non_merged, key=lambda x: x["score"])[:15]
 
     print("\n  Lowest-confidence entries (for review):")
@@ -306,7 +306,7 @@ def print_report(scored_entries: list[dict[str, Any]]) -> None:
         print("\n  Potential undetected gateways:")
         for suffix, count, samples in potential_gateways:
             sample_str = ", ".join(samples)
-            print(f"    {suffix:<30} {count:>3} municipalities  (e.g. {sample_str})")
+            print(f"    {suffix:<30} {count:>3} universities  (e.g. {sample_str})")
 
     print(f"\n{'=' * 60}\n")
 
@@ -319,10 +319,10 @@ def run(data_path: Path, output_dir: Path, quality_gate: bool = False) -> bool:
         print("Error: data.json not found. Run preprocess first.")
         sys.exit(1)
 
-    municipalities = data["municipalities"]
+    universities = data["universities"]
     scored = []
 
-    for bfs, entry in municipalities.items():
+    for bfs, entry in universities.items():
         result = score_entry(entry)
         scored.append(
             {

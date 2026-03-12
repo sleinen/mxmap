@@ -43,25 +43,31 @@ FOREIGN_SENDER_KEYWORDS = {
 SPARQL_URL = "https://query.wikidata.org/sparql"
 SPARQL_QUERY = """
 SELECT ?item ?itemLabel ?bfs ?website ?cantonLabel WHERE {
-  ?item wdt:P31 wd:Q70208 .          # instance of: municipality of Switzerland
-  ?item wdt:P771 ?bfs .              # Swiss municipality code (BFS number)
-  FILTER NOT EXISTS {                  # exclude dissolved municipalities
+  ?item wdt:P31/wdt:P279* wd:Q38723 .          # instance of: institution of higher education
+  ?item wdt:P17 wd:Q39 .               # Located in Switzerland
+
+  # universities don't have a Swiss municipality code (BFS number)
+  #?item wdt:P5785 ?bfs .              # EU Participant Identification Code
+  #?item wdt:P3608 ?bfs .              # EU VAT Number - doesn't work, NaN
+  #?item wdt:P11686 ?bfs .              #   University of Barcelona authority ID
+  ?item wdt:P2196 ?bfs .              # student count :-)
+  FILTER NOT EXISTS {                  # exclude dissolved universities
     ?item wdt:P576 ?dissolved .
     FILTER(?dissolved <= NOW())
   }
-  FILTER NOT EXISTS {                  # exclude municipalities with ended P31 statement
+  FILTER NOT EXISTS {                  # exclude universities with ended P31 statement
     ?item p:P31 ?stmt .
     ?stmt ps:P31 wd:Q70208 .
     ?stmt pq:P582 ?endTime .
     FILTER(?endTime <= NOW())
   }
-  FILTER NOT EXISTS {                  # exclude municipalities replaced by a successor
+  FILTER NOT EXISTS {                  # exclude universities replaced by a successor
     ?item wdt:P1366 ?successor .
   }
   OPTIONAL { ?item wdt:P856 ?website . }
   OPTIONAL { ?item wdt:P131 ?canton .
              ?canton wdt:P31 wd:Q23058 . }
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "de,fr,it,rm,en" . }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],de,fr,it,rm,en" . }
 }
 ORDER BY xsd:integer(?bfs)
 """

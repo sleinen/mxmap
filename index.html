@@ -15,22 +15,22 @@
 <link rel="dns-prefetch" href="https://b.basemaps.cartocdn.com">
 <link rel="dns-prefetch" href="https://c.basemaps.cartocdn.com">
 <link rel="dns-prefetch" href="https://d.basemaps.cartocdn.com">
-<title>MXmap — Email Providers of Swiss Municipalities</title>
-<meta name="description" content="Interactive map showing the email providers of all ~2,100 Swiss municipalities, based on DNS analysis of MX and SPF records.">
-<meta name="keywords" content="Switzerland, municipalities, email, sovereignty, CLOUD Act, MX records, SPF, DNS, Microsoft 365, Google Workspace, digital sovereignty, data protection">
+<title>MXmap — Email Providers of Swiss Universities</title>
+<meta name="description" content="Interactive map showing the email providers of all ~2,100 Swiss universities, based on DNS analysis of MX and SPF records.">
+<meta name="keywords" content="Switzerland, universities, email, sovereignty, CLOUD Act, MX records, SPF, DNS, Microsoft 365, Google Workspace, digital sovereignty, data protection">
 <meta name="author" content="David Huser">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://mxmap.ch/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="MXmap — Email Providers of Swiss Municipalities">
-<meta property="og:description" content="Interactive map showing where Swiss municipalities host their official email. DNS analysis of all ~2,100 municipalities, color-coded by provider.">
+<meta property="og:title" content="MXmap — Email Providers of Swiss Universities">
+<meta property="og:description" content="Interactive map showing where Swiss universities host their official email. DNS analysis of all ~2,100 universities, color-coded by provider.">
 <meta property="og:url" content="https://mxmap.ch/">
 <meta property="og:locale" content="en_CH">
 <meta property="og:site_name" content="MXmap">
 <meta property="og:image" content="https://mxmap.ch/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MXmap — Email Providers of Swiss Municipalities">
-<meta name="twitter:description" content="Interactive map showing where Swiss municipalities host their official email. DNS analysis of all ~2,100 municipalities.">
+<meta name="twitter:title" content="MXmap — Email Providers of Swiss Universities">
+<meta name="twitter:description" content="Interactive map showing where Swiss universities host their official email. DNS analysis of all ~2,100 universities.">
 <meta name="twitter:image" content="https://mxmap.ch/og-image.jpg">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='7' width='28' height='18' rx='2' fill='%231a1a2e'/%3E%3Cpath d='M2 9l14 9 14-9' fill='none' stroke='%2316a34a' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="preload" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
@@ -137,7 +137,7 @@
     <h1 class="brand">MXmap</h1>
     <span class="beta-badge" title="Beta status, this website may contain errors">beta</span>
     <span class="separator">|</span>
-    <span class="tagline">Email Providers of Swiss Municipalities</span>
+    <span class="tagline">Email Providers of Swiss Universities</span>
   </div>
   <div class="header-right">
     <a href="/impressum.html" class="header-link">Impressum</a>
@@ -147,11 +147,11 @@
 </header>
 <section id="info-bar" aria-label="About this project">
 <script>if(window.innerWidth<=600)document.getElementById('info-bar').classList.add('collapsed');</script>
-  <h2 class="info-title">Email Providers of Swiss Municipalities</h2>
+  <h2 class="info-title">Email Providers of Swiss Universities</h2>
   <div class="info-grid">
     <div class="info-card">
       <h3>What is this?</h3>
-      <p>A map of all ~2,100 Swiss municipalities showing which provider handles their official email — grouped by jurisdiction — based on public DNS records.</p>
+      <p>A map of all ~2,100 Swiss universities showing which provider handles their official email — grouped by jurisdiction — based on public DNS records.</p>
     </div>
     <div class="info-card">
       <h3>Context</h3>
@@ -159,7 +159,7 @@
     </div>
     <div class="info-card">
       <h3>How does it work?</h3>
-      <p>Each municipality's official domain is checked via public DNS records (MX + SPF) and classified by provider type.</p>
+      <p>Each university's official domain is checked via public DNS records (MX + SPF) and classified by provider type.</p>
       <p style="font-size:12px;color:#777;margin-top:6px;">Disclaimer: DNS records indicate mail routing and authorized senders, not necessarily where data is stored.</p>
     </div>
     <div class="info-card">
@@ -170,7 +170,7 @@
     </div>
   </div>
 </section>
-<main id="map" role="application" aria-label="Interactive map of Swiss municipality email providers">
+<main id="map" role="application" aria-label="Interactive map of Swiss university email providers">
   <div id="map-loading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1000;background:rgba(255,255,255,0.85);font-size:15px;color:#555;">Loading map data&hellip;</div>
 </main>
 
@@ -385,7 +385,7 @@ async function loadData() {
   const dnsData = await dataRes.json();
 
   // Build lookup by BFS number
-  const muni = dnsData.municipalities;
+  const muni = dnsData.universities;
 
   // Show dataset info
   if (dnsData.generated) {
@@ -422,8 +422,8 @@ async function loadData() {
     }).addTo(map);
   }
 
-  // Extract municipalities from the topology
-  const geojson = topojson.feature(topo, topo.objects.municipalities);
+  // Extract universities from the topology
+  const geojson = topojson.feature(topo, topo.objects.universities);
 
   L.geoJSON(geojson, {
     style: function (feature) {

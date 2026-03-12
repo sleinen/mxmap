@@ -4,7 +4,7 @@ import pytest
 
 
 @pytest.fixture
-def sample_municipality():
+def sample_university():
     return {
         "bfs": "351",
         "name": "Bern",
@@ -17,7 +17,7 @@ def sample_municipality():
 
 
 @pytest.fixture
-def sovereign_municipality():
+def sovereign_university():
     return {
         "bfs": "6404",
         "name": "Boudry",
@@ -31,7 +31,7 @@ def sovereign_municipality():
 
 
 @pytest.fixture
-def unknown_municipality():
+def unknown_university():
     return {
         "bfs": "9999",
         "name": "Testingen",
@@ -49,7 +49,7 @@ def sample_data_json(tmp_path):
         "generated": "2025-01-01T00:00:00Z",
         "total": 3,
         "counts": {"microsoft": 1, "swiss-isp": 1, "unknown": 1},
-        "municipalities": {
+        "universities": {
             "351": {
                 "bfs": "351",
                 "name": "Bern",

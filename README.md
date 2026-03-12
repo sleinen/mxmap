@@ -1,9 +1,9 @@
-# MXmap — Email Providers of Swiss Municipalities
+# MXmap — Email Providers of Swiss Universities
 
 [![CI](https://github.com/davidhuser/mxmap/actions/workflows/ci.yml/badge.svg)](https://github.com/davidhuser/mxmap/actions/workflows/ci.yml)
 [![Nightly](https://github.com/davidhuser/mxmap/actions/workflows/nightly.yml/badge.svg)](https://github.com/davidhuser/mxmap/actions/workflows/nightly.yml)
 
-An interactive map showing where Swiss municipalities host their email — whether with US hyperscalers (Microsoft, Google, AWS) or Swiss providers or other solutions.
+An interactive map showing where Swiss universities host their email — whether with US hyperscalers (Microsoft, Google, AWS) or Swiss providers or other solutions.
 
 **[View the live map](https://mxmap.ch)**
 
@@ -13,8 +13,8 @@ An interactive map showing where Swiss municipalities host their email — wheth
 
 The data pipeline has three steps:
 
-1. **Preprocess** -- Fetches all ~2100 Swiss municipalities from Wikidata, performs MX and SPF DNS lookups on their official domains, and classifies each municipality's email provider.
-2. **Postprocess** -- Applies manual overrides for edge cases, retries DNS for unresolved domains, checks SMTP banners of independent MX hosts for hidden providers, then scrapes websites of still-unclassified municipalities for email addresses.
+1. **Preprocess** -- Fetches all ~40 Swiss universities from Wikidata, performs MX and SPF DNS lookups on their official domains, and classifies each university's email provider.
+2. **Postprocess** -- Applies manual overrides for edge cases, retries DNS for unresolved domains, checks SMTP banners of independent MX hosts for hidden providers, then scrapes websites of still-unclassified universities for email addresses.
 3. **Validate** -- Cross-validates MX and SPF records, assigns a confidence score (0-100) to each entry, and generates a validation report.
 
 ```mermaid
@@ -22,7 +22,7 @@ flowchart TD
     trigger["Nightly trigger"] --> wikidata
 
     subgraph pre ["1 · Preprocess"]
-        wikidata[/"Wikidata SPARQL"/] --> fetch["Fetch ~2100 municipalities"]
+        wikidata[/"Wikidata SPARQL"/] --> fetch["Fetch ~40 universities"]
         fetch --> domains["Extract domains +<br/>guess candidates"]
         domains --> dns["MX + SPF lookups<br/>(3 resolvers)"]
         dns --> spf_resolve["Resolve SPF includes<br/>& redirects"]
@@ -38,7 +38,7 @@ flowchart TD
     subgraph post ["2 · Postprocess"]
         overrides["Apply manual overrides<br/>(19 edge cases)"] --> retry["Retry DNS<br/>for unknowns"]
         retry --> smtp["SMTP banner check<br/>(EHLO on port 25)"]
-        smtp --> scrape_urls["Probe municipal websites<br/>(/kontakt, /contact, /impressum …)"]
+        smtp --> scrape_urls["Probe university websites<br/>(/kontakt, /contact, /impressum …)"]
         scrape_urls --> extract["Extract emails<br/>+ decrypt TYPO3 obfuscation"]
         extract --> scrape_dns["DNS lookup on<br/>email domains"]
         scrape_dns --> reclassify["Reclassify<br/>resolved entries"]
@@ -97,4 +97,4 @@ uv run ruff format src tests
 ## Contributing
 
 If you spot a misclassification, please open an issue with the BFS number and the correct provider.
-For municipalities where automated detection fails, corrections can be added to the `MANUAL_OVERRIDES` dict in `src/mail_sovereignty/postprocess.py`.
+For universities where automated detection fails, corrections can be added to the `MANUAL_OVERRIDES` dict in `src/mail_sovereignty/postprocess.py`.

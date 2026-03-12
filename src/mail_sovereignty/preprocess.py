@@ -32,7 +32,7 @@ def url_to_domain(url: str | None) -> str | None:
 
 
 def guess_domains(name: str) -> list[str]:
-    """Generate a small set of plausible domain guesses for a municipality."""
+    """Generate a small set of plausible domain guesses for a university."""
     raw = name.lower().strip()
     raw = re.sub(r"\s*\(.*?\)\s*", "", raw)
 
@@ -71,8 +71,8 @@ def guess_domains(name: str) -> list[str]:
 
 
 async def fetch_wikidata() -> dict[str, dict[str, str]]:
-    """Query Wikidata for all Swiss municipalities."""
-    print("Querying Wikidata for Swiss municipalities...")
+    """Query Wikidata for all Swiss universities."""
+    print("Querying Wikidata for Swiss universities...")
     headers = {
         "Accept": "application/sparql-results+json",
         "User-Agent": "MXmap/1.0 (https://github.com/davidhuser/mxmap)",
@@ -86,34 +86,34 @@ async def fetch_wikidata() -> dict[str, dict[str, str]]:
         r.raise_for_status()
         data = r.json()
 
-    municipalities = {}
+    universities = {}
     for row in data["results"]["bindings"]:
         bfs = row["bfs"]["value"]
         name = row.get("itemLabel", {}).get("value", f"BFS-{bfs}")
         website = row.get("website", {}).get("value", "")
         canton = row.get("cantonLabel", {}).get("value", "")
 
-        if bfs not in municipalities:
-            municipalities[bfs] = {
+        if bfs not in universities:
+            universities[bfs] = {
                 "bfs": bfs,
                 "name": name,
                 "website": website,
                 "canton": canton,
             }
-        elif not municipalities[bfs]["website"] and website:
-            municipalities[bfs]["website"] = website
+        elif not universities[bfs]["website"] and website:
+            universities[bfs]["website"] = website
 
     print(
-        f"  Found {len(municipalities)} municipalities, "
-        f"{sum(1 for m in municipalities.values() if m['website'])} with websites"
+        f"  Found {len(universities)} universities, "
+        f"{sum(1 for m in universities.values() if m['website'])} with websites"
     )
-    return municipalities
+    return universities
 
 
-async def scan_municipality(
+async def scan_university(
     m: dict[str, str], semaphore: asyncio.Semaphore
 ) -> dict[str, Any]:
-    """Scan a single municipality for email provider info."""
+    """Scan a single university for email provider info."""
     async with semaphore:
         domain = url_to_domain(m.get("website", ""))
         mx, spf = [], ""
@@ -170,14 +170,14 @@ async def scan_municipality(
 
 
 async def run(output_path: Path) -> None:
-    municipalities = await fetch_wikidata()
-    total = len(municipalities)
+    universities = await fetch_wikidata()
+    total = len(universities)
 
-    print(f"\nScanning {total} municipalities for MX/SPF records...")
+    print(f"\nScanning {total} universities for MX/SPF records...")
     print("(This takes a few minutes with async lookups)\n")
 
     semaphore = asyncio.Semaphore(CONCURRENCY)
-    tasks = [scan_municipality(m, semaphore) for m in municipalities.values()]
+    tasks = [scan_university(m, semaphore) for m in universities.values()]
 
     results = {}
     done = 0
@@ -205,7 +205,7 @@ async def run(output_path: Path) -> None:
         counts[r["provider"]] = counts.get(r["provider"], 0) + 1
 
     print(f"\n{'=' * 50}")
-    print(f"RESULTS: {len(results)} municipalities scanned")
+    print(f"RESULTS: {len(results)} universities scanned")
     print(f"  Microsoft/Azure : {counts.get('microsoft', 0):>5}")
     print(f"  Google/GCP      : {counts.get('google', 0):>5}")
     print(f"  Infomaniak      : {counts.get('infomaniak', 0):>5}")
@@ -222,7 +222,7 @@ async def run(output_path: Path) -> None:
         "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "total": len(results),
         "counts": sorted_counts,
-        "municipalities": sorted_munis,
+        "universities": sorted_munis,
     }
 
     with open(output_path, "w", encoding="utf-8") as f:

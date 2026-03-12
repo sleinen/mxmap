@@ -218,7 +218,7 @@ class TestDnsRetryStep:
             "generated": "2025-01-01",
             "total": 1,
             "counts": {"unknown": 1},
-            "municipalities": {
+            "universities": {
                 "1234": {
                     "bfs": "1234",
                     "name": "Gampelen",
@@ -253,14 +253,14 @@ class TestDnsRetryStep:
             await run(path)
 
         result = json.loads(path.read_text())
-        assert result["municipalities"]["1234"]["provider"] == "microsoft"
+        assert result["universities"]["1234"]["provider"] == "microsoft"
 
     async def test_skips_unknown_without_domain(self, tmp_path):
         data = {
             "generated": "2025-01-01",
             "total": 1,
             "counts": {"unknown": 1},
-            "municipalities": {
+            "universities": {
                 "9999": {
                     "bfs": "9999",
                     "name": "NoDomain",
@@ -278,7 +278,7 @@ class TestDnsRetryStep:
         await run(path)
 
         result = json.loads(path.read_text())
-        assert result["municipalities"]["9999"]["provider"] == "unknown"
+        assert result["universities"]["9999"]["provider"] == "unknown"
 
 
 class TestSmtpBannerStep:
@@ -287,7 +287,7 @@ class TestSmtpBannerStep:
             "generated": "2025-01-01",
             "total": 1,
             "counts": {"independent": 1},
-            "municipalities": {
+            "universities": {
                 "1000": {
                     "bfs": "1000",
                     "name": "SmtpTown",
@@ -313,15 +313,15 @@ class TestSmtpBannerStep:
             await run(path)
 
         result = json.loads(path.read_text())
-        assert result["municipalities"]["1000"]["provider"] == "microsoft"
-        assert "smtp_banner" in result["municipalities"]["1000"]
+        assert result["universities"]["1000"]["provider"] == "microsoft"
+        assert "smtp_banner" in result["universities"]["1000"]
 
     async def test_leaves_independent_when_banner_is_postfix(self, tmp_path):
         data = {
             "generated": "2025-01-01",
             "total": 1,
             "counts": {"independent": 1},
-            "municipalities": {
+            "universities": {
                 "1001": {
                     "bfs": "1001",
                     "name": "PostfixTown",
@@ -347,15 +347,15 @@ class TestSmtpBannerStep:
             await run(path)
 
         result = json.loads(path.read_text())
-        assert result["municipalities"]["1001"]["provider"] == "independent"
-        assert "smtp_banner" in result["municipalities"]["1001"]
+        assert result["universities"]["1001"]["provider"] == "independent"
+        assert "smtp_banner" in result["universities"]["1001"]
 
     async def test_skips_already_classified(self, tmp_path):
         data = {
             "generated": "2025-01-01",
             "total": 1,
             "counts": {"microsoft": 1},
-            "municipalities": {
+            "universities": {
                 "1002": {
                     "bfs": "1002",
                     "name": "AlreadyKnown",
@@ -382,7 +382,7 @@ class TestSmtpBannerStep:
             "generated": "2025-01-01",
             "total": 2,
             "counts": {"independent": 2},
-            "municipalities": {
+            "universities": {
                 "2000": {
                     "bfs": "2000",
                     "name": "Town1",
@@ -419,15 +419,15 @@ class TestSmtpBannerStep:
             assert mock_fetch.call_count == 1
 
         result = json.loads(path.read_text())
-        assert result["municipalities"]["2000"]["provider"] == "microsoft"
-        assert result["municipalities"]["2001"]["provider"] == "microsoft"
+        assert result["universities"]["2000"]["provider"] == "microsoft"
+        assert result["universities"]["2001"]["provider"] == "microsoft"
 
     async def test_empty_banner_no_change(self, tmp_path):
         data = {
             "generated": "2025-01-01",
             "total": 1,
             "counts": {"independent": 1},
-            "municipalities": {
+            "universities": {
                 "3000": {
                     "bfs": "3000",
                     "name": "NoConnect",
@@ -450,8 +450,8 @@ class TestSmtpBannerStep:
             await run(path)
 
         result = json.loads(path.read_text())
-        assert result["municipalities"]["3000"]["provider"] == "independent"
-        assert "smtp_banner" not in result["municipalities"]["3000"]
+        assert result["universities"]["3000"]["provider"] == "independent"
+        assert "smtp_banner" not in result["universities"]["3000"]
 
 
 class TestPostprocessRun:
@@ -460,7 +460,7 @@ class TestPostprocessRun:
             "generated": "2025-01-01",
             "total": 1,
             "counts": {"unknown": 1},
-            "municipalities": {
+            "universities": {
                 "6404": {
                     "bfs": "6404",
                     "name": "Boudry",
@@ -478,4 +478,4 @@ class TestPostprocessRun:
         await run(path)
 
         result = json.loads(path.read_text())
-        assert result["municipalities"]["6404"]["provider"] == "swiss-isp"
+        assert result["universities"]["6404"]["provider"] == "swiss-isp"
